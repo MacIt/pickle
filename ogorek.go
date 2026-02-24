@@ -476,9 +476,20 @@ func (d *Decoder) loadInt() error {
 	default:
 		i, err := strconv.ParseInt(string(line), 10, 64)
 		if err != nil {
-			return err
+			// If the integer overflows int64, fall back to big.Int
+			if numErr, ok := err.(*strconv.NumError); ok && numErr.Err == strconv.ErrRange {
+				v := new(big.Int)
+				_, ok := v.SetString(string(line), 10)
+				if !ok {
+					return fmt.Errorf("pickle: loadInt: invalid string")
+				}
+				val = v
+			} else {
+				return err
+			}
+		} else {
+			val = i
 		}
-		val = i
 	}
 
 	d.push(val)

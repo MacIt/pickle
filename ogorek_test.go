@@ -184,6 +184,10 @@ var tests = []TestEntry{
 		P0("I-7\n."),               // INT
 		P1_("J\xf9\xff\xff\xff.")), // BININT
 
+	// large int that overflows int64 but comes via INT opcode
+	X("int(bigint)", bigInt("16824058237469023578"),
+		I("I16824058237469023578\n.")), // INT with overflow -> big.Int
+
 	X("float", float64(1.23),
 		P0("F1.23\n."),                    // FLOAT
 		P1_("G?\xf3\xae\x14z\xe1G\xae.")), // BINFLOAT
